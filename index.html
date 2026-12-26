@@ -8,58 +8,57 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#050a12;color:#f2f7fa;font-family:Arial,sans-serif}
-header{display:flex;align-items:center;gap:12px;padding:12px 5%;background:#071523;border-bottom:1px solid #12384a;position:sticky;top:0}
-header img{height:52px}
-header span{letter-spacing:3px;font-weight:700}
-.hero{padding:50px 5% 20px}
-.hero h1{margin:0 0 10px;font-size:38px;letter-spacing:2px}
-.hero h1 em{font-style:normal;color:#00e5ff}
-.hero p{color:#91a3b4;max-width:520px;line-height:1.6}
+header{padding:10px 5%;background:#071523;border-bottom:1px solid #12384a}
+header img{height:90px;display:block}
+.hero{padding:36px 5% 8px}
+.hero h1{margin:0 0 10px;font-size:32px;letter-spacing:1px}
+.hero p,.soon{color:#91a3b4;line-height:1.6;max-width:520px}
 .search{margin:20px 5%}
-.search input{width:100%;padding:14px;background:#0a1421;border:1px solid #176276;color:#fff;font-size:16px;border-radius:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;padding:10px 5% 40px}
+input{width:100%;padding:14px;background:#0a1421;border:1px solid #176276;color:#fff;font-size:16px;border-radius:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;padding:0 5% 30px}
 .card{background:#0a1421;border:1px solid #12384a;border-radius:10px;overflow:hidden;position:relative}
-.card img{width:100%;height:160px;object-fit:cover;background:#0c1a2a;display:block}
+.card img{width:100%;height:160px;object-fit:cover;display:block}
 .body{padding:14px}
-.body h3{margin:0 0 8px}
-.meta{color:#91a3b4;font-size:13px;line-height:1.7}
-.meta b{color:#00e5ff}
+h3{margin:0 0 8px}
+.meta{color:#91a3b4;font-size:14px;line-height:1.7}
 .btn{display:block;text-align:center;margin-top:12px;padding:12px;background:#00e5ff;color:#031018;font-weight:700;text-decoration:none;border-radius:6px}
-.dots{position:absolute;top:8px;right:8px;background:rgba(5,10,18,.8);color:#fff;border:1px solid #176276;border-radius:6px;font-size:20px;padding:2px 10px;cursor:pointer}
-.review{display:none;margin-top:12px;padding:10px;background:#0c1a2a;border-left:3px solid #00e5ff;font-size:13px;line-height:1.5;color:#cfe3ec}
-.review.open{display:block}
-.review small{display:block;color:#91a3b4;margin-bottom:6px}
-.soon{margin:0 5% 40px;padding:18px;border:1px dashed #176276;color:#91a3b4;border-radius:8px}
-footer{padding:20px 5%;color:#657b8e;font-size:12px;border-top:1px solid #12384a}
+.dots{float:right;background:none;color:#fff;border:1px solid #176276;border-radius:6px;font-size:20px;padding:2px 12px}
+.review{margin-top:12px;padding:10px;border-left:3px solid #00e5ff;font-size:14px;line-height:1.5}
+.soon,footer{margin:0 5% 30px}
+footer{color:#7d91a3;font-size:12px}
 </style>
 </head>
 <body>
-<header><img src="logo.png" alt="Nexora"><span>NEXORA</span></header>
+<header><img src="logo.png" alt="Nexora" onerror="this.onerror=null;this.src='1000004375.png'"></header>
 <section class="hero">
-<h1>BEYOND THE <em>ORDINARY.</em></h1>
-<p>Discover games from independent developers. Free games download here. Paid games take you to the developer's own page.</p>
+<h1>Beyond the ordinary.</h1>
+<p>Games from independent developers. Paid games take you to the developer’s own page.</p>
 </section>
 <div class="search"><input id="q" type="search" placeholder="Search games"></div>
-<div class="grid" id="grid"></div>
-<div class="soon">Coming soon: developers will be able to submit their own games.</div>
-<footer>NEXORA STUDIOS. We link to each developer's original page. Ratings come from the source shown on each card.</footer>
+<main class="grid" id="grid"></main>
+<p class="soon">Coming soon: developers will be able to submit their own games.</p>
+<footer>NEXORA STUDIOS</footer>
 <script src="games.js"></script>
 <script>
 var grid=document.getElementById("grid");
-function esc(t){var d=document.createElement("div");d.textContent=t==null?"":t;return d.innerHTML}
+var list=window.GAMES||[];
+function esc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function render(){
   var term=document.getElementById("q").value.toLowerCase();
   grid.innerHTML="";
-  GAMES.filter(function(g){return (g.name+" "+g.description).toLowerCase().indexOf(term)>-1}).forEach(function(g,i){
-    var rating=g.rating?("<b>"+esc(g.rating)+" / 5</b> (source: "+esc(g.ratingSource)+")"):"No rating yet";
-    var label=g.price==="free"?"Download":"Buy from the developer";
-    var c=document.createElement("div");
+  list.filter(function(g){return String(g.name).toLowerCase().indexOf(term)>-1}).forEach(function(g){
+    var c=document.createElement("article");
     c.className="card";
-    c.innerHTML=
-      '<button class="dots" aria-label="Nexora review">&#8942;</button>' '<img src="'+esc(g.image)+'" alt="'+esc(g.name)+'">' '<div class="body"><h3>'+esc(g.name)+'</h3>' '<div class="meta">'+rating+'<br>Downloads: '+esc(g.downloads)+'<br>'+(g.price==="free"?"Free":"Paid")+'</div>' '<div class="review"><small>Nexora\'s own opinion, not user reviews</small>'+esc(g.nexoraReview||"No Nexora review yet.")+'</div>' '<a class="btn" href="'+esc(g.link)+'" target="_blank" rel="noopener">'+label+'</a></div>';
-    c.querySelector(".dots").onclick=function(){c.querySelector(".review").classList.toggle("open")};
+    c.innerHTML=(g.image?'<img src="'+esc(g.image)+'" alt="">':'')
+      +'<div class="body"><button class="dots" aria-label="Nexora’s review">⋮</button><h3>'+esc(g.name)+'</h3>'
+      +'<div class="meta">'+(g.rating?'Rating: '+esc(g.rating)+' / 5 (source: '+esc(g.ratingSource)+')':'No rating yet')
+      +'<br>Downloads: '+esc(g.downloads||'not listed')+'</div>'
+      +'<div class="review" hidden><b>Nexora’s own opinion</b><br>'+esc(g.review||'No review yet.')+'</div>'
+      +'<a class="btn" href="'+esc(g.link)+'" target="_blank" rel="noopener">'+(g.price==="free"?'Download':'Buy from the developer')+'</a></div>';
+    c.querySelector(".dots").onclick=function(){var r=c.querySelector(".review");r.hidden=!r.hidden};
     grid.appendChild(c);
   });
+  if(!grid.children.length)grid.innerHTML='<p>No games to show yet.</p>';
 }
 document.getElementById("q").oninput=render;
 render();
